@@ -372,7 +372,7 @@ html:is(.is-keyboard, .is-short) .pl-tools { display: none; }
 @keyframes jn-fall { from { transform: translateY(-30px); opacity: 0; } to { opacity: 1; } }
 .jn-nav { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 8px; }
 .jn-nav .pet-btn:disabled { opacity: .4; cursor: not-allowed; }
-.jn-dots { display: flex; gap: 6px; }
+.jn-dots { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; }
 .jn-dot { width: 14px; height: 14px; padding: 0; border: 2px solid #9aa4b8; border-radius: 50%; background: #fff; cursor: pointer; }
 .jn-dot.is-full { background: #43b581; border-color: #2f8f64; }
 .jn-dot.is-on { box-shadow: 0 0 0 3px var(--sky-line); }

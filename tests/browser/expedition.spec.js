@@ -120,6 +120,10 @@ test("the address of the game alone leads to Gaussica", async ({ page }) => {
 test("the game fits a phone, with the way out on the screen", async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 740 });
   await signIn(page);
+  // a card that is too wide makes the whole page wider than the phone, and the game with it
+  await page.locator("#more-cards summary").click();
+  await expect(page.locator("#journey-card .jn-dots")).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
   const game = await openGame(page);
   await game.locator("#go").click();
   const out = await game.locator("#leave").boundingBox(), quest = await game.locator("#quest").boundingBox();
