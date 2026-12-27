@@ -16,7 +16,7 @@ const { spawnSync } = require("child_process");
 const ROOT = path.join(__dirname, "..");
 const FALLBACK = ["smoke", "a11y"];
 const RULES = [
-  [/^(pet|pet-art|pet-teacher|pet-memory|pet-tricks|pet-help)\.js$/, ["pet", "pet-extras", "keyboard", "a11y"]],
+  [/^(pet|pet-art|pet-teacher|pet-memory|pet-tricks|pet-help)\.js$/, ["pet", "pet-extras", "keyboard", "a11y", "expedition"]],
   [/^tests\/(pet|peek)/, ["pet", "pet-extras"]],
   [/^styles-pet-home\.css$/, ["pet", "pet-extras", "landing", "caregiver", "smoke"]],
   [/^(figures|figures-more|visuals)\.js$|^styles-figures-more\.css$/, ["figures-lower", "curves", "a11y", "pet-figures", "hopplek", "stege"]],
@@ -34,6 +34,7 @@ const RULES = [
   [/^step-boxes\.js$/, ["stepboxes", "a11y"]],
   [/^(demo|provtraining)\.js$/, ["demo", "provtraining", "smoke"]],
   [/^tests\/browser\/(helpers|global-setup)\.js$|^playwright\.config\.js$/, ["smoke", "keyboard", "tip", "intro"]],
+  [/^expedition(-[a-z]+)?\.(js|html)$/, ["expedition", "smoke"]],
   [/^(graph-view|path-view|journey|planner|coach)\.js$/, ["popup", "smoke"]]
 ];
 

@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<!-- Expedition, the game: opened in a frame by expedition.js (#expedition). It is a page of its own so that its styles, its names and its code stay apart from the site's, and so that nothing of it is loaded until a student opens it. -->
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<title>Expedition</title>
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+@font-face { font-family: "Nunito"; font-style: normal; font-weight: 400 900; font-display: swap; src: url("./fonts/nunito-latin-ext.woff2") format("woff2"); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+@font-face { font-family: "Nunito"; font-style: normal; font-weight: 400 900; font-display: swap; src: url("./fonts/nunito-latin.woff2") format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: "Jersey 10"; font-style: normal; font-weight: 400; font-display: swap; src: url("./fonts/jersey10-latin.woff2") format("woff2"); }
+:root { color-scheme: light; --ink: #1b1830; --paper: #fff6dc; --blue: #425b9a; --sun: #ffd24a; --coral: #ff95a5; }
+* { box-sizing: border-box; min-width: 0; }
+[hidden] { display: none !important; }
+html, body { margin: 0; height: 100%; overflow: hidden; background: #1c2a5a; color: var(--ink); font: 600 16px/1.45 Nunito, "Trebuchet MS", sans-serif; }
+canvas { image-rendering: pixelated; }
+#view { position: fixed; inset: 0; display: block; touch-action: manipulation; cursor: pointer; }
+h1, h2, #b-name { font-family: "Jersey 10", Nunito, sans-serif; font-weight: 400; line-height: 1; margin: 0; }
+p { margin: 0; }
+button { font: inherit; font-weight: 800; color: var(--ink); background: #fff; border: 3px solid var(--ink); border-radius: 10px; min-height: 44px; padding: 4px 14px; cursor: pointer; box-shadow: inset 0 -4px 0 #d9d2e4; }
+button:hover { background: #fffbe8; }
+button:active { transform: translateY(2px); box-shadow: inset 0 -1px 0 #d9d2e4; }
+button:focus-visible, input:focus-visible { outline: 3px solid #fff; outline-offset: 0; box-shadow: 0 0 0 6px var(--blue); }
+.big, #acts button { background: var(--sun); box-shadow: inset 0 -5px 0 #dca02c; font-size: 18px; min-height: 50px; padding: 6px 22px; }
+.big:hover, #acts button:hover { background: #ffdf78; }
+.vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.hud { visibility: hidden; }
+.on .hud { visibility: visible; }
+
+/* windows, with a coloured bar at the top and a thick dark edge */
+.win { position: fixed; z-index: 3; background: var(--paper); border: 3px solid var(--ink); border-radius: 14px; box-shadow: 0 6px 0 #1b183055; }
+.win header { display: flex; align-items: center; justify-content: space-between; gap: 12px; background: var(--blue); color: #fff; border-radius: 10px 10px 0 0; padding: 6px 6px 6px 14px; }
+.win h2 { font-size: 28px; }
+.x { min-height: 44px; width: 44px; padding: 0; font-size: 22px; line-height: 1; }
+#quest { top: 12px; left: 12px; width: min(330px, calc(100vw - 24px)); padding: 10px 14px 10px; background: #1b1830e8; color: #fff; }
+#quest h2 { color: var(--sun); margin-bottom: 4px; }
+.count { display: flex; align-items: center; gap: 7px; margin-top: 7px; }
+.count b { margin-right: 12px; }
+.i-lamp, .i-fly { width: 14px; height: 18px; background: var(--sun); border: 3px solid #8480a5; border-radius: 3px; }
+.i-fly { width: 10px; height: 10px; background: #f4ff9a; border: 0; border-radius: 50%; box-shadow: 0 0 0 4px #f4ff9a44; }
+
+.panel { right: 14px; bottom: 84px; width: min(390px, calc(100vw - 20px)); }
+.i-sun { width: 16px; height: 16px; background: var(--sun); border: 3px solid #f0803a; border-radius: 50%; }
+.i-star { width: 16px; height: 16px; background: #ff8f5a; clip-path: polygon(50% 0, 64% 34%, 100% 38%, 72% 60%, 82% 98%, 50% 76%, 18% 98%, 28% 60%, 0 38%, 36% 34%); }
+.i-butterfly { width: 16px; height: 13px; background: linear-gradient(90deg, #ff8f5a 0 6px, #1b1830 6px 10px, #ff8f5a 10px); border-radius: 4px; }
+
+.panel form, .panel .in, .panel > p { padding: 14px 16px; }
+.formula { display: flex; align-items: center; justify-content: center; gap: 9px; font-size: 27px; font-weight: 800; }
+.num { display: grid; justify-items: center; gap: 4px; }
+.num input { width: 88px; height: 50px; text-align: center; font: inherit; border: 3px solid var(--ink); border-radius: 10px; background: #fff; color: var(--ink); order: 1; }
+.num input[readonly] { background: #e6dfd2; }
+.num small { order: 2; font-size: 15px; line-height: 1; }
+.steps { display: flex; gap: 4px; order: 3; }
+.steps button { width: 44px; padding: 0; font-size: 20px; }
+.formula > span:not(.num) { margin-bottom: 70px; }
+.formula:has(#m-steps[hidden]) .num:last-child { margin-bottom: 48px; }
+#c-note { text-align: center; margin: 10px 0 12px; }
+#c-form .big { width: 100%; }
+#task-note { text-align: center; margin-bottom: 12px; }
+#task .big { width: 100%; margin-top: 12px; }
+.row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.row button { padding: 4px 6px; }
+.pic { display: grid; justify-items: center; font-size: 15px; line-height: 1.2; }
+.pic b { font-size: 20px; }
+#task [aria-pressed=true] { background: var(--sun); box-shadow: inset 0 -4px 0 #dca02c; }
+.plan { display: block; width: 224px; height: 128px; margin: 0 auto; border: 3px solid var(--ink); border-radius: 8px; }
+#task .formula .num input { font-size: 24px; }
+.unit { font-size: 17px; margin-bottom: 48px !important; }
+.pots { gap: 26px; }
+.pots label { display: grid; justify-items: center; font-size: 17px; }
+.pots small { font-size: 14px; }
+.pots .blue .num input { border-color: #2f6fc0; }
+.pots .yellow .num input { border-color: #dca02c; }
+.rule { font-size: 20px; gap: 7px; }
+.rule .num input { width: 72px; }
+.planks { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.planks button { display: grid; justify-items: start; gap: 3px; padding: 6px 10px; }
+.planks i { height: 12px; max-width: 100%; background: #c99565; border: 2px solid var(--ink); border-radius: 3px; }
+.prog { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; list-style: none; margin: 0 0 12px; padding: 8px; background: #e9dfc2; border-radius: 10px; }
+.prog li { min-height: 44px; border: 3px dashed #a5987a; border-radius: 10px; }
+.prog li:has(button) { border: 0; }
+.prog button { width: 100%; height: 100%; padding: 4px; }
+.prog .now { background: #9be07a; }
+.rep { display: flex; align-items: center; justify-content: center; gap: 9px; margin-top: 12px; }
+.rep button { width: 44px; padding: 0; font-size: 20px; }
+.rep b { min-width: 22px; text-align: center; font-size: 24px; }
+#d-items { max-height: 230px; overflow: auto; display: flex; flex-wrap: wrap; gap: 8px; padding: 0 16px 16px; }
+#d-items:empty { display: none; }
+#d-items button { display: grid; justify-items: center; font-size: 14px; padding: 6px 8px; }
+#d-items [aria-pressed=true] { background: var(--sun); }
+#map { inset: 0; margin: auto; width: min(800px, calc(100vw - 20px)); height: fit-content; }
+#map canvas { display: block; width: 100%; height: auto; }
+#map > p { padding: 9px 14px; font-size: 15px; }
+
+#m-go { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; padding: 0 14px 14px; }
+#m-go:empty { display: none; }
+
+#acts { position: fixed; z-index: 2; left: 50%; bottom: 84px; transform: translateX(-50%); display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; width: max-content; max-width: calc(100vw - 20px); }
+#bar { position: fixed; z-index: 2; left: 50%; bottom: 14px; transform: translateX(-50%); display: flex; gap: 6px; padding: 6px; background: #1b1830e8; border: 3px solid var(--ink); border-radius: 14px; }
+#toast { position: fixed; z-index: 4; left: 50%; top: 14px; transform: translateX(-50%); width: max-content; max-width: min(520px, calc(100vw - 24px)); background: #d9f7c4; border: 3px solid var(--ink); border-radius: 12px; padding: 10px 16px; font-weight: 800; }
+#toast.bad { background: #ffe0e2; }
+#bubble { position: fixed; z-index: 4; width: max-content; max-width: min(330px, calc(100vw - 20px)); background: #fff; border: 3px solid var(--ink); border-radius: 14px; padding: 11px 14px 12px; }
+#bubble::after { content: ""; position: absolute; left: var(--tail, 50%); bottom: -11px; width: 15px; height: 15px; background: #fff; border: solid var(--ink); border-width: 0 3px 3px 0; transform: translateX(-50%) rotate(45deg); }
+#b-name { color: var(--blue); font-size: 26px; }
+#b-text { margin: 3px 0 9px; }
+#b-next { position: relative; z-index: 1; display: block; margin-left: auto; background: var(--sun); box-shadow: inset 0 -4px 0 #dca02c; }
+
+#trip { position: fixed; inset: 0; z-index: 8; display: grid; place-items: center; background: #1b1830; color: var(--sun); font: 400 44px/1 "Jersey 10", Nunito, sans-serif; text-align: center; }
+#from { border: 0; margin: 0 0 14px; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+#from legend { padding: 0 0 4px; width: 100%; }
+#from label { position: relative; cursor: pointer; }
+#from input { position: absolute; opacity: 0; inset: 0; width: 100%; height: 100%; margin: 0; cursor: pointer; }
+#from span { display: block; border: 3px solid var(--ink); border-radius: 10px; background: #fff; padding: 5px; font-weight: 800; line-height: 1.2; }
+#from small { display: block; font-size: 14px; font-weight: 600; }
+#from :checked + span { background: var(--sun); }
+#from :focus-visible + span { outline: 3px solid #fff; box-shadow: 0 0 0 6px var(--blue); }
+#end-close { margin-top: 8px; width: 100%; }
+#start, #end { position: fixed; inset: 0; z-index: 6; display: grid; place-items: center; padding: 12px; overflow: auto; background: #14143a59; }
+.card { width: min(480px, 100%); background: var(--paper); border: 4px solid var(--ink); border-radius: 18px; padding: 22px 24px; text-align: center; box-shadow: 0 8px 0 #1b183066; }
+.card h1 { font-size: clamp(54px, 14vw, 80px); color: var(--blue); margin-bottom: 8px; }
+#end h1 { font-size: 48px; }
+.card ul { text-align: left; margin: 10px 0 18px; padding-left: 22px; }
+.maker { display: grid; grid-template-columns: minmax(0, 170px) minmax(0, 1fr); gap: 14px; margin: 16px 0; align-items: center; }
+#p-turn { padding: 0; height: 100%; min-height: 200px; background: linear-gradient(#8fd0e8 0 70%, #78b85b 70%); display: grid; place-items: center; overflow: hidden; box-shadow: none; }
+#p-view { width: 148px; height: 140px; margin-top: 34px; }
+.opt { display: grid; grid-template-columns: 1fr 44px 66px 44px; align-items: center; gap: 4px; text-align: left; font-size: 15px; margin-bottom: 3px; }
+.opt button { padding: 0; min-height: 36px; font-size: 20px; }
+.opt b { text-align: center; font-size: 14px; line-height: 1.1; }
+.opt.own { grid-template-columns: 1fr 162px; min-height: 36px; }
+.opt.own b { overflow-wrap: anywhere; }
+.opt.own small { display: block; font-weight: 600; }
+.opt .dot { width: 34px; height: 24px; border: 3px solid var(--ink); border-radius: 7px; margin: auto; }
+.card > .big { width: 100%; }
+#again { margin-top: 8px; }
+.how { margin-top: 12px; font-size: 15px; }
+@media (max-width: 700px) {
+  #quest { padding: 7px 11px; font-size: 14px; line-height: 1.3; width: min(290px, calc(100vw - 24px)); } #quest h2 { font-size: 25px; }
+  #toast { top: 116px; font-size: 15px; padding: 7px 12px; width: calc(100vw - 24px); } .panel { right: 10px; bottom: 80px; } #bar button { padding: 4px 10px; font-size: 15px; }
+  .card { padding: 14px 14px; } .maker { grid-template-columns: minmax(0, 110px) minmax(0, 1fr); gap: 8px; margin: 10px 0; } #p-view { width: 111px; height: 105px; } .opt { grid-template-columns: 1fr 40px 58px 40px; font-size: 14px; } .opt.own { grid-template-columns: 1fr 146px; } .opt button { min-height: 40px; }
+}
+@media (max-height: 520px) { #start, #end { place-items: start center; } #quest p:not(.count) { display: none; } }
+@media (prefers-reduced-motion: reduce) { button:active { transform: none; } }
+
+/* the way back to Gaussica, and the lessons that belong to the places */
+#leave { position: fixed; z-index: 7; top: 12px; right: 12px; box-shadow: 0 4px 0 #1b183055; }
+#m-less { padding: 0 14px 14px; }
+#m-less h3 { margin: 0 0 6px; font-size: 16px; }
+#m-less ul { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; list-style: none; }
+#m-less button { font-size: 14px; line-height: 1.2; padding: 4px 10px; text-align: left; }
+#m-less small { display: block; font-size: 13px; font-weight: 600; }
+#map { max-height: calc(100% - 20px); overflow: auto; }
+@media (max-width: 700px) { #leave { top: 8px; right: 8px; } #quest { max-width: calc(100vw - 76px); } }
+</style>
+</head>
+<body>
+<button type="button" id="leave" class="x" aria-label="Stäng Expedition och gå tillbaka till Gaussica">×</button>
+<canvas id="view" role="img" aria-label=""></canvas>
+
+<section id="quest" class="win hud" aria-live="polite">
+  <h2 id="q-title"></h2>
+  <p id="q-text"></p>
+  <p class="count"><span id="lit-i" aria-hidden="true"></span><span class="vh" id="lit-l"></span><b id="lit"></b> <span id="flies-i" aria-hidden="true"></span><span class="vh" id="flies-l"></span><b id="flies"></b></p>
+</section>
+
+<div id="bubble" hidden role="dialog" aria-labelledby="b-name" aria-describedby="b-text"><b id="b-name"></b><p id="b-text"></p><button type="button" id="b-next">Vidare</button></div>
+<p id="toast" role="status" hidden></p>
+
+<section id="caster" class="win panel" hidden aria-labelledby="c-title">
+  <header><h2 id="c-title"></h2><button type="button" id="c-close" class="x" aria-label="Stäng">×</button></header>
+  <form id="c-form" novalidate>
+    <div class="formula">
+      <span>y =</span>
+      <span class="num"><span class="steps"><button type="button" data-for="k" data-step="-0.25" aria-label="Minska k">−</button><button type="button" data-for="k" data-step="0.25" aria-label="Öka k">+</button></span><input id="k" inputmode="text" autocomplete="off" aria-label="k, lutningen"><small>k</small></span>
+      <span>x +</span>
+      <span class="num"><span class="steps" id="m-steps"><button type="button" data-for="m" data-step="-1" aria-label="Minska m">−</button><button type="button" data-for="m" data-step="1" aria-label="Öka m">+</button></span><input id="m" inputmode="text" autocomplete="off" aria-label="m, startvärdet"><small>m</small></span>
+    </div>
+    <p id="c-note"></p>
+    <button class="big">Skjut strålen</button>
+  </form>
+</section>
+
+<section id="task" class="win panel" hidden aria-labelledby="task-title">
+  <header><h2 id="task-title"></h2><button type="button" id="task-close" class="x" aria-label="Stäng">×</button></header>
+  <div class="in"><p id="task-note"></p><div id="task-body"></div><button type="button" id="task-go" class="big"></button></div>
+</section>
+
+<section id="drawer" class="win panel" hidden aria-labelledby="d-title">
+  <header><h2 id="d-title">Möblera lägret</h2><button type="button" id="d-close" class="x" aria-label="Stäng">×</button></header>
+  <p id="d-text"></p><div id="d-items"></div>
+</section>
+
+<section id="map" class="win" hidden aria-labelledby="m-title">
+  <header><h2 id="m-title">Karta</h2><button type="button" id="m-close" class="x" aria-label="Stäng">×</button></header>
+  <canvas id="m-view" width="780" height="400" role="img" aria-label="Karta. Röd ruta är du, gula rutor behöver hjälp, gröna är klara."></canvas>
+  <p>Röd: du. Gul: någon behöver hjälp. Grön: platsen är klar.</p><div id="m-less" hidden><h3>Öva i en lektion</h3><ul id="m-list"></ul></div><div id="m-go"></div>
+</section>
+
+<div id="acts" class="hud"></div>
+<nav id="bar" class="hud" aria-label="Verktyg">
+  <button type="button" id="t-map">Karta</button><button type="button" id="t-camp">Möblera</button><button type="button" id="t-dance">Dansa</button><button type="button" id="t-out" aria-label="Zooma ut">−</button><button type="button" id="t-in" aria-label="Zooma in">+</button>
+</nav>
+
+<section id="start" aria-labelledby="s-title">
+  <div class="card">
+    <h1 id="s-title">Expedition</h1>
+    <p>Stormen har lagt dimma över ängen, dränkt stranden i regn och släckt ljuset i skogen. <span id="s-pet">Ta med ditt djur</span> och hjälp dem du möter.</p>
+    <div class="maker"><button type="button" id="p-turn" aria-label="Vänd på din utforskare"><canvas id="p-view" width="74" height="70"></canvas></button><div id="p-opts"></div></div>
+    <fieldset id="from"><legend>Var vill du börja?</legend><label><input type="radio" name="from" value="angen" checked><span>Ängen<small>åk 4–5</small></span></label><label><input type="radio" name="from" value="stranden"><span>Stranden<small>åk 6</small></span></label><label><input type="radio" name="from" value="skogen"><span>Skogen<small>åk 7–9</small></span></label></fieldset>
+    <button type="button" id="go" class="big">Ge dig ut</button>
+    <button type="button" id="again" hidden>Börja om från början</button>
+    <p class="how">Klicka på en ruta för att gå dit, eller använd piltangenterna.</p>
+  </div>
+</section>
+
+<section id="end" hidden aria-labelledby="e-title"><div class="card">
+  <h1 id="e-title"></h1>
+  <p>På vägen hit har du:</p>
+  <ul id="e-list"></ul>
+  <button type="button" id="end-next" class="big" hidden></button>
+  <button type="button" id="end-close" class="big">Fortsätt utforska</button>
+</div></section>
+<div id="trip" hidden role="status"><p id="trip-to"></p></div>
+
+<script src="./expedition-art.js"></script>
+<script src="./expedition-pets.js"></script>
+<script src="./expedition-world.js"></script>
+<script src="./expedition-angen.js"></script>
+<script src="./expedition-stranden.js"></script>
+<script src="./expedition-skogen.js"></script>
+<script src="./expedition-game.js"></script>
+</body>
+</html>

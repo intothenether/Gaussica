@@ -82,6 +82,10 @@ function ledger(student, stars) {
 }
 const withPet = (extra) => Object.assign({ lessonProgress: { pet: pet }, attempts: [], feedback: [] }, extra || {});
 
+require(ROOT + "expedition.js");
+const trip = (n) => ({ v: 1, state: { started: true, done: { stenar: true, hagen: true, lens: true } }, won: ["stenar", "bron", "nagot-annat"].slice(0, n) });
+ok(ledger({ lessonProgress: { pet: pet, expedition: trip(3) }, attempts: [] }).parts.find((p) => p.id === "expedition").amount === 15, "5 coins for each place in Expedition, now or before starting over, and only for real places");
+ok(ledger({ lessonProgress: { expedition: trip(3) }, attempts: [] }).total === 0, "and none without a pet");
 ok(ledger({ lessonProgress: {}, attempts: [] }).total === 0, "no pet, no coins");
 ok(ledger(withPet()).total === 20, "a new pet gets the welcome present: " + ledger(withPet()).total);
 

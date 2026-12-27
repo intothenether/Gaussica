@@ -49,6 +49,7 @@ window.GaussicaPet = (function () {
   const HELP_PER_DAY = 3;          // "Hjälp djuret": a heart for each of the first three rounds of the day
   const PETS_PER_DAY = 3;          // petting: a heart for the friendship, three times a day (more petting still gives hearts to look at)
   const PLACEMENT = 5;             // the placement test, once
+  const EXPEDITION = 5;            // each finished place in Expedition (expedition.js), once, also when the game is started over
   const GIFTS = { mynt5: 5, mynt10: 10, mynt25: 25 };   // coins from the teacher (a sticker on a message)
   const FOOD_PER_DAY = 3;          // treats a day, then the pet is full
   const PLAY_PER_DAY = 5;          // plays a day, then the pet is tired
@@ -131,6 +132,9 @@ window.GaussicaPet = (function () {
 
     const placed = student.lessonProgress && student.lessonProgress.placement;
     if (placed && Array.isArray(placed.known)) add("placement", "Nivåtest", PLACEMENT);
+
+    const places = window.GaussicaExpedition ? window.GaussicaExpedition.won(window.GaussicaExpedition.recordOf(student)).length : 0;
+    add("expedition", places + (places === 1 ? " klar plats" : " klara platser") + " i Expedition", places * EXPEDITION);
 
     const quests = Object.keys(pet.quests || {}).length;
     add("quests", quests === 1 ? "Klart uppdrag" : "Klara uppdrag", quests * QUEST);
@@ -875,6 +879,7 @@ window.GaussicaPet = (function () {
           ["🔁", "Öva mer och Repetera ger ett mynt per ny fråga, upp till tio om dagen."],
           ["↩️", "Gick en sorts fråga fel en dag och du klarar en sådan på första försöket en senare dag får du två mynt, upp till tre gånger om dagen."],
           ["📌", "Varje klart uppdrag från din lärare ger 10 mynt."],
+          ["🧭", "Varje plats du klarar i Expedition ger " + EXPEDITION + " mynt."],
           ["🎁", "Din lärare kan ge dig mynt, och nivåtestet ger fem."],
           ["🧩", "Teman öppnas när du klarar lektioner i ett område, och vissa saker när du får ett märke. De köps sedan med mynt."],
           ["🍎", "Mynt kan också bli godsaker och leksaker åt " + pet.name + " (Mat och lek)."]].forEach(function (r) {
@@ -1566,7 +1571,7 @@ window.GaussicaPet = (function () {
   return {
     init: init, current: function () { return deps && enabled() ? petOf() : null; }, render: render, check: check, ribbon: ribbon, face: face, say: say, open: open, enabled: enabled, balance: balance,
     peek: peek, PETS_PER_DAY: PETS_PER_DAY, HELP_PER_DAY: HELP_PER_DAY, petPet: petPet, helpPet: helpPet, reactionFor: reactionFor, LIFE: LIFE, lifeChoices: lifeChoices, pickLife: pickLife, earned: earned, claimQuests: claimQuests, comebackCoins: comebackCoins, useThing: useThing, levelOf: levelOf, usedToday: usedToday, careMessage: careMessage, areaCounts: areaCounts, lockOf: lockOf, lockText: lockText, isOn: isOn, balanceOf: balanceOf, spentOf: spentOf, makePet: makePet, buyItem: buyItem, wearItem: wearItem, cleanName: cleanName,
-    KEY: KEY, GIFTS: GIFTS, LIMITS: { FOOD_PER_DAY: FOOD_PER_DAY, PLAY_PER_DAY: PLAY_PER_DAY, LEVELS: LEVELS, WELCOME: WELCOME, COMEBACK: COMEBACK, COMEBACK_PER_DAY: COMEBACK_PER_DAY, QUEST: QUEST, LESSON: LESSON, FIXED_PER_LESSON: FIXED_PER_LESSON, PRACTICE_PER_DAY: PRACTICE_PER_DAY, PLACEMENT: PLACEMENT }
+    KEY: KEY, GIFTS: GIFTS, LIMITS: { FOOD_PER_DAY: FOOD_PER_DAY, PLAY_PER_DAY: PLAY_PER_DAY, LEVELS: LEVELS, WELCOME: WELCOME, COMEBACK: COMEBACK, COMEBACK_PER_DAY: COMEBACK_PER_DAY, QUEST: QUEST, LESSON: LESSON, FIXED_PER_LESSON: FIXED_PER_LESSON, PRACTICE_PER_DAY: PRACTICE_PER_DAY, PLACEMENT: PLACEMENT, EXPEDITION: EXPEDITION }
   };
 }());
 
