@@ -3,7 +3,7 @@
   "use strict";
   const ORDER = ["angen", "stranden", "skogen"];
   const A = window.Art, Regions = window.Regions, $ = (id) => document.getElementById(id), calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  // The page that opened the game (expedition.js) keeps the progress on the student's account: { load(), save(state, quiet), leave(), lesson(id), openLesson(id), kinds(), pet() }.
+  // The page that opened the game (expedition.js) keeps the progress on the student's account: { load(), save(state, quiet), leave(), lesson(id), openLesson(id), kinds(), pet(), coins(place) }.
   // Without it there is nowhere to save, so the address of the game alone leads to Gaussica.
   const site = window.parent.GaussicaExpedition, host = site && site.host();
   if (!host) { window.location.replace("./index.html#expedition"); return; }
@@ -98,9 +98,9 @@
   const owned = () => Object.keys(ITEMS).filter((i) => typeof ITEMS[i][1] === "number" ? S[ITEMS[i][2]].length >= ITEMS[i][1] : isDone(ITEMS[i][1]));
   function change(id, loading) { Wd.things.forEach((t) => { if (t.by === id && t.on) t.s = t.on; }); R.done(id, loading); wake(id); }
   function restore(id) {
-    if (isDone(id)) return; S.done[id] = true; glow[id] = 0.001; change(id); closePanel(); hush(); save(); quest(); burst(me.x, me.y, 26);
+    if (isDone(id)) return; const coins = host.coins(id); S.done[id] = true; glow[id] = 0.001; change(id); closePanel(); hush(); save(); quest(); burst(me.x, me.y, 26);
     const item = Object.keys(ITEMS).find((i) => ITEMS[i][1] === id), p = person(id);
-    setTimeout(() => toast((Wd.place(id).restored || Wd.place(id).name + D.restored) + " Du fick en sak till lägret: " + ITEMS[item][0].toLowerCase() + "."), 700);
+    setTimeout(() => toast((Wd.place(id).restored || Wd.place(id).name + D.restored) + " Du fick " + (coins ? coins + " mynt och " : "") + "en sak till lägret: " + ITEMS[item][0].toLowerCase() + "."), 700);
     if (id !== D.last) setTimeout(() => { if (!talk && PEOPLE.includes(p) && Math.hypot(p.x - me.x, p.y - me.y) < 13) say(p, p.thanks); }, 3200);
     else { [me, pal, p].concat(walkers).forEach((a) => { a.dance = 9; }); setTimeout(() => { $("e-title").textContent = D.end.title; const l = $("e-list"); l.textContent = ""; D.end.list.forEach((t) => { const li = document.createElement("li"); li.textContent = t; l.append(li); }); $("end-next").hidden = !D.end.next; $("end-next").textContent = D.end.next ? D.end.next[1] : ""; $("end").hidden = false; (D.end.next ? $("end-next") : $("end-close")).focus(); }, 5200); }
   }

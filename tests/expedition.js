@@ -56,9 +56,9 @@ const every = {}; X.REGIONS.forEach((r) => r.places.forEach((p) => { every[p] = 
 ok(X.summary({ v: 1, state: { started: true, region: "skogen", done: every } }).all, "everything done is seen");
 
 // ----- open, save and close -----
-let record = X.recordOf(null), sent = 0, left = 0;
+let record = X.recordOf(null), sent = 0, left = 0, closed = 0;
 const c = node("div");
-const deps = { container: c, getRecord: () => record, store: (r) => { record = r; }, send: () => { sent++; }, lessonTitle: (id) => (id === "skala" ? "Skala" : ""), openLesson() {}, pet: () => ({ kind: "cow", color: "gradde", name: "Mumma" }), onExit: () => { left++; } };
+const deps = { container: c, getRecord: () => record, store: (r) => { record = r; }, send: () => { sent++; }, lessonTitle: (id) => (id === "skala" ? "Skala" : ""), openLesson() {}, pet: () => ({ kind: "cow", color: "gradde", name: "Mumma" }), coins: () => 5, onExit: () => { left++; }, onClose: () => { closed++; } };
 ok(!X.host(), "no game is open to begin with");
 X.open(deps);
 ok(c.children.length === 1 && c.children[0].src === "./expedition.html" && !c.hidden && classes.has("player-open"), "the game is opened in a frame");
@@ -75,7 +75,21 @@ ok(sent === 1 && record.state.at[0] === 6, "walking is remembered but not sent a
 X.closeActive();
 ok(sent === 2 && c.hidden && !c.children.length && !X.host() && !classes.has("player-open"), "closing sends the last steps and removes the game");
 X.open(deps); X.host().leave(); X.closeActive(); X.closeActive();
-ok(left === 1 && sent === 2, "leaving goes back to the site, and closing twice is harmless");
+ok(left === 1 && sent === 2 && closed === 2, "leaving goes back to the site, and closing twice is harmless");
+
+// ----- what a finished place gives -----
+record = X.recordOf(null);
+X.open(deps);
+ok(X.host().coins("stenar") === 5, "a new place gives coins");
+X.host().save({ started: true, done: { stenar: true, lens: true } });
+ok(JSON.stringify(record.won) === '["stenar"]' && X.host().coins("stenar") === 0 && X.host().coins("hagen") === 5, "the finished place is written down, and gives coins once");
+X.host().save(null);
+ok(record.state === null && X.won(record).length === 1 && X.host().coins("stenar") === 0, "starting over keeps what was won, and does not pay again");
+X.host().save({ started: true, done: { stenar: true, hagen: true } });
+ok(X.won(record).join() === "stenar,hagen", "a new place after starting over counts");
+deps.pet = () => null;
+ok(X.host().coins("landet") === 0, "without a pet there are no coins to talk about");
+X.closeActive();
 
 const server = read("server.js"), sw = read("sw.js");
 ok(/inFrame \? "SAMEORIGIN" : "DENY"/.test(server) && /=== "\/expedition\.html"/.test(server), "the server lets only the game's page be shown in a frame");

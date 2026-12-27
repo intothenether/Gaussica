@@ -72,6 +72,44 @@ test("starting over asks first and then clears what was saved", async ({ page })
   await expect.poll(() => saved(page)).toBe(null);
 });
 
+// Finishes the first place of the meadow, the stepping stones: 3, 7, 11, 15, 19, 23.
+async function crossTheRiver(page, game) {
+  const inGame = (fn, arg) => page.locator(".expedition-frame").evaluate((f, [code, a]) => f.contentWindow.eval("(" + code + ")")(a), [String(fn), arg]);
+  const go = async (x, y) => {
+    await inGame((to) => window.Expedition.walkTo(to[0], to[1]), [x, y]);
+    await expect.poll(() => inGame(() => { const m = window.Expedition.me; return m.path.length || m.leap ? "moving" : m.x + "," + m.y; }), { timeout: 20000 }).toBe(x + "," + y);
+  };
+  await go(16, 24);
+  await game.getByRole("button", { name: "Prata med Siri", exact: true }).click();
+  while (await game.locator("#bubble").isVisible()) await game.locator("#b-next").click();
+  for (const at of [[17, 25], [18, 25], [19, 24], [20, 25], [21, 26], [22, 25]]) await go(at[0], at[1]);
+  await inGame(() => window.Expedition.walkTo(23, 24));   // the last stone: the leap goes on to the other side
+}
+
+test("a finished place gives coins to the student's pet once, also after starting over", async ({ page }) => {
+  test.slow();
+  await signIn(page);
+  const coins = () => page.evaluate(() => window.GaussicaPet.balance());
+  const before = await coins();
+  let game = await openGame(page);
+  await game.locator("#go").click();
+  await crossTheRiver(page, game);
+  await expect(game.locator("#toast")).toContainText("Du fick 5 mynt och en sak till lägret");
+  await page.evaluate(() => { location.hash = "#larstig"; });
+  await expect(page.locator("#hero-pet .hp-bubble")).toContainText("Du fick 5 nya mynt!");
+  expect(await coins()).toBe(before + 5);
+
+  game = await openGame(page);
+  await game.locator("#again").click();
+  await game.locator("#again").click();
+  await expect(game.locator("#go")).toHaveText("Ge dig ut");
+  expect(await coins()).toBe(before + 5);
+  await game.locator("#go").click();
+  await crossTheRiver(page, game);
+  await expect(game.locator("#toast")).toContainText("Du fick en sak till lägret");
+  expect(await coins()).toBe(before + 5);
+});
+
 test("the address of the game alone leads to Gaussica", async ({ page }) => {
   await signIn(page);
   await page.goto("/expedition.html");

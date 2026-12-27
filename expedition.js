@@ -3,14 +3,15 @@
 // start page, the frame, and the progress on the student's account.
 //
 //   GaussicaExpedition.recordOf(student)      what is saved for a student
+//   GaussicaExpedition.won(record)            the places that have been finished at some time: each gives coins once (pet.js)
 //   GaussicaExpedition.summary(record)        { started, region, name, done, total, all } or null when the student has not begun
 //   GaussicaExpedition.renderCard(container, record, hooks)   the card on the start page
 //   GaussicaExpedition.open(deps)             the game
 //   GaussicaExpedition.closeActive()          closes it (another address was opened)
-//   GaussicaExpedition.host()                 what the game calls: { load, save, leave, lesson, openLesson, kinds, pet }
+//   GaussicaExpedition.host()                 what the game calls: { load, save, leave, lesson, openLesson, kinds, pet, coins }
 //
-// The record is kept in the student's progress under the key "expedition": { v: 1, state: { ... }, updatedAt }. The state is the game's own
-// (expedition-game.js, fresh()); here only region and done are read.
+// The record is kept in the student's progress under the key "expedition": { v: 1, state: { ... }, won: [place, ...], updatedAt }. The state is
+// the game's own (expedition-game.js, fresh()); here only region and done are read. won stays when the student starts over.
 
 window.GaussicaExpedition = (function () {
   "use strict";
@@ -42,6 +43,11 @@ window.GaussicaExpedition = (function () {
   function recordOf(student) {
     const p = student && student.lessonProgress && student.lessonProgress[KEY];
     return p && p.v === 1 ? p : { v: 1, state: null };
+  }
+
+  function won(record) {
+    const r = record || {}, had = r.won || [], done = (r.state && r.state.done) || {};
+    return REGIONS.reduce(function (all, x) { return all.concat(x.places); }, []).filter(function (id) { return had.indexOf(id) >= 0 || done[id]; });
   }
 
   function summary(record) {
@@ -79,7 +85,7 @@ window.GaussicaExpedition = (function () {
   function closeActive() { if (active) active.close(); }
 
   // deps = { container, getRecord(), store(record) keeps the record and marks it as not sent, send() sends it soon, lessonTitle(id), openLesson(id),
-  //          pet() the student's pet or null, onExit() }
+  //          pet() the student's pet or null, coins() what a finished place gives, onExit() the student wants to leave, onClose() the game is closed }
   function open(deps) {
     closeActive();
     const c = deps.container;
@@ -96,7 +102,7 @@ window.GaussicaExpedition = (function () {
       save: function (state, quiet) {
         const json = JSON.stringify(state);
         if (json === JSON.stringify(deps.getRecord().state)) return;
-        deps.store({ v: 1, state: JSON.parse(json), updatedAt: Date.now() });
+        deps.store({ v: 1, state: JSON.parse(json), won: won({ won: won(deps.getRecord()), state: state }), updatedAt: Date.now() });
         if (!quiet) send();
         else if (!timer) timer = setTimeout(send, WALK_DELAY);
       },
@@ -104,7 +110,9 @@ window.GaussicaExpedition = (function () {
       lesson: function (id) { return deps.lessonTitle(id); },
       openLesson: function (id) { deps.openLesson(id); },
       kinds: function () { return window.GaussicaPetArt.KINDS; },
-      pet: function () { return deps.pet(); }
+      pet: function () { return deps.pet(); },
+      // asked before the place is saved: nothing for one that was finished before the student started over, or without a pet to earn coins for
+      coins: function (id) { return deps.pet() && won(deps.getRecord()).indexOf(id) < 0 ? deps.coins() : 0; }
     };
 
     const frame = el("iframe", "expedition-frame");
@@ -132,6 +140,7 @@ window.GaussicaExpedition = (function () {
       c.hidden = true;
       c.replaceChildren();
       document.body.classList.remove("player-open");
+      deps.onClose();
     }
 
     const handle = { close: close, host: host };
@@ -142,7 +151,7 @@ window.GaussicaExpedition = (function () {
   }
 
   return {
-    KEY: KEY, REGIONS: REGIONS, recordOf: recordOf, summary: summary, cardText: cardText, renderCard: renderCard, open: open, closeActive: closeActive,
+    KEY: KEY, REGIONS: REGIONS, recordOf: recordOf, won: won, summary: summary, cardText: cardText, renderCard: renderCard, open: open, closeActive: closeActive,
     host: function () { return active && active.host; }
   };
 }());
