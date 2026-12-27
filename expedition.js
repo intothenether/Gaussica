@@ -7,7 +7,7 @@
 //   GaussicaExpedition.renderCard(container, record, hooks)   the card on the start page
 //   GaussicaExpedition.open(deps)             the game
 //   GaussicaExpedition.closeActive()          closes it (another address was opened)
-//   GaussicaExpedition.host()                 what the game calls: { load, save, leave, lesson, openLesson }
+//   GaussicaExpedition.host()                 what the game calls: { load, save, leave, lesson, openLesson, kinds, pet }
 //
 // The record is kept in the student's progress under the key "expedition": { v: 1, state: { ... }, updatedAt }. The state is the game's own
 // (expedition-game.js, fresh()); here only region and done are read.
@@ -78,7 +78,8 @@ window.GaussicaExpedition = (function () {
 
   function closeActive() { if (active) active.close(); }
 
-  // deps = { container, getRecord(), store(record) keeps the record and marks it as not sent, send() sends it soon, lessonTitle(id), openLesson(id), onExit() }
+  // deps = { container, getRecord(), store(record) keeps the record and marks it as not sent, send() sends it soon, lessonTitle(id), openLesson(id),
+  //          pet() the student's pet or null, onExit() }
   function open(deps) {
     closeActive();
     const c = deps.container;
@@ -101,7 +102,9 @@ window.GaussicaExpedition = (function () {
       },
       leave: function () { deps.onExit(); },
       lesson: function (id) { return deps.lessonTitle(id); },
-      openLesson: function (id) { deps.openLesson(id); }
+      openLesson: function (id) { deps.openLesson(id); },
+      kinds: function () { return window.GaussicaPetArt.KINDS; },
+      pet: function () { return deps.pet(); }
     };
 
     const frame = el("iframe", "expedition-frame");

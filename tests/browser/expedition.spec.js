@@ -90,3 +90,50 @@ test("the game fits a phone, with the way out on the screen", async ({ page }) =
   await game.locator("#t-map").click();
   await expect(game.locator("#m-close")).toBeInViewport();
 });
+
+test("the student's own pet comes along with its name, and one without a pet chooses among all kinds", async ({ page, browser }) => {
+  const errors = watchErrors(page);
+  await signIn(page);
+  let game = await openGame(page);
+  await expect(game.locator(".opt.own")).toContainText("Pixel");
+  await expect(game.locator(".opt.own")).toContainText("kanin");
+  await expect(game.locator("#s-pet")).toHaveText("Ta med Pixel");
+  await expect(game.locator(".opt")).toHaveCount(6);
+  expect(errors).toEqual([]);
+
+  const other = await browser.newPage();
+  await signIn(other, { pet: null });
+  game = await openGame(other);
+  await expect(game.locator(".opt")).toHaveCount(7);
+  const next = game.getByRole("button", { name: "Djur, nästa" }), kinds = new Set();
+  for (let i = 0; i < 13; i++) { await next.click(); kinds.add(await game.locator(".opt").nth(5).locator("b").textContent()); }
+  expect(kinds.size).toBe(13);
+  await next.click();
+  const chosen = await game.locator(".opt").nth(5).locator("b").textContent();
+  await game.getByRole("button", { name: "Djurets färg, nästa" }).click();
+  await game.locator("#go").click();
+  await other.evaluate(() => { location.hash = "#larstig"; });
+  await expect(other.locator(".expedition-frame")).toHaveCount(0);
+  game = await openGame(other);
+  await expect(game.locator(".opt").nth(5).locator("b")).toHaveText(chosen);
+  await other.close();
+});
+
+test("every pet in every colour is drawn whole in the game", async ({ page }) => {
+  await signIn(page);
+  await openGame(page);
+  const wrong = await page.evaluate(() => {
+    const art = document.querySelector(".expedition-frame").contentWindow.Art, kinds = window.GaussicaPetArt.KINDS, out = [];
+    Object.keys(kinds).forEach((k) => kinds[k].colors.forEach((c) => {
+      const p = art.pet(k, c);
+      p.front.concat(p.back).forEach((s, i) => {
+        const w = s.c.width, h = s.c.height, d = s.c.getContext("2d").getImageData(0, 0, w, h).data;
+        let drawn = 0, edge = 0;
+        for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (d[(y * w + x) * 4 + 3]) { drawn++; if (!x || !y || x === w - 1 || y === h - 1) edge++; }
+        if (drawn < 300 || edge) out.push(k + " " + c.id + " " + i + ": " + drawn + " pixels, " + edge + " at the edge");
+      });
+    }));
+    return out;
+  });
+  expect(wrong).toEqual([]);
+});

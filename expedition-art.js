@@ -242,7 +242,7 @@ window.Art = (function () {
     burk: () => sprite(20, 28, 10, 22, (g) => { rect(g, 4, 6, 12, 17, "#5f8f9c"); rect(g, 5, 7, 10, 15, "#2d5a63"); [[7, 10], [12, 13], [8, 17], [12, 19], [10, 8]].forEach((p) => rect(g, p[0], p[1], 2, 2, "#f4ff9a")); rect(g, 5, 3, 10, 3, "#c08a55"); rect(g, 5, 8, 1, 10, "#c5fff2"); })
   };
 
-  // ===== people and pets =====
+  // ===== people (the pets are in expedition-pets.js) =====
   // look = { skin, hair, style (0 short, 1 long, 2 bun, 3 curls), top, legs, hat, beard }
   // Returns front and back pictures, each with a standing frame and four walking frames. They face right; the game mirrors them for left.
   function person(look) {
@@ -279,21 +279,6 @@ window.Art = (function () {
     });
     return { front: [0, 1, 2, 3, 4].map((f) => draw(false, f)), back: [0, 1, 2, 3, 4].map((f) => draw(true, f)) };
   }
-  function pet(coat) { // a small four legged friend that faces right
-    const A = coat.a, B = coat.b, D = shade(A, -0.3);
-    const draw = (back, f) => sprite(36, 30, 18, 24, (g) => {
-      const s = [[0, 0], [2, -1], [0, 1], [-1, 2], [0, 0]][f], y = f % 2;
-      [[8, 21, s[1]], [12, 24, s[0]], [20, 23, s[1]], [23, 25, s[0]]].forEach((l, i) => rect(g, l[0] + l[2], 17, 3, l[1] - 17 + 1, i % 2 ? coat.foot || A : D));
-      if (coat.tail === "yvig") { lump(g, 6, 12 + y, 6, 5, [D, A, shade(A, 0.15)], random(2), 0.1); lump(g, 3, 9 + y, 3, 3, [B, "#ffffff"], random(2), 0); } else { line(g, 7, 14 + y, 3, 5 + y, A, 3); rect(g, 2, 4 + y, 3, 3, B); }
-      lump(g, 15, 15 + y, 10, 6, [D, D, A, A, shade(A, 0.18)], random(1), 0);
-      const h = back ? 6 : 9; if (!back) lump(g, 19, 17 + y, 4, 3, [B], random(1), 0);
-      poly(g, [[19, h + y], [20, h - 7 + y], [24, h - 2 + y]], A); poly(g, [[25, h - 2 + y], [29, h - 7 + y], [30, h + y]], A); if (!back) { rect(g, 20, h - 3 + y, 2, 2, "#f0a090"); rect(g, 27, h - 3 + y, 2, 2, "#f0a090"); }
-      lump(g, 25, h + 3 + y, 7, 6, [D, A, A, A, shade(A, 0.15)], random(1), 0);
-      if (!back) { lump(g, 28, h + 6 + y, 4, 3, [B], random(1), 0); rect(g, 23, h + 2 + y, 2, 3, "#2a2140"); rect(g, 29, h + 2 + y, 2, 3, "#2a2140"); rect(g, 23, h + 2 + y, 1, 1, "#ffffff"); rect(g, 29, h + 2 + y, 1, 1, "#ffffff"); rect(g, 29, h + 5 + y, 3, 2, "#2a2140"); }
-    });
-    return { front: [0, 1, 2, 3, 4].map((f) => draw(false, f)), back: [0, 1, 2, 3, 4].map((f) => draw(true, f)) };
-  }
-
   // ===== the meadow =====
   function appleTree(seed) {
     const t = leafTree(seed, GREEN), g = t.c.getContext("2d"), r = random(seed + 50);
@@ -427,5 +412,5 @@ window.Art = (function () {
     });
   }
 
-  return { canvas, random, hash, noise, rgb, shade, poly, rect, line, lump, sprite, at, box, leafTree, pine, birch, bush, rock, cliff, flowers, mushroom, reeds, lily, stump, lamp, mound, campfire, tent, house, lighthouse, signpost, crate, barrel, crystal, caster, mirror, lens, thorns, furniture: F, person, pet, numberStone, appleTree, stepStone, windmill, hay, hive, scarecrow, wheat, post, fence, plants: PLANTS, cart, sheep, hen, shell, sandTower, ferry, harbourGate, rowboat, parasol, towel, tuft, kiosk, buoy, gull, crab, star, GREEN, TEAL, GOLD, PINK };
+  return { canvas, random, hash, noise, rgb, shade, poly, rect, line, lump, sprite, at, box, leafTree, pine, birch, bush, rock, cliff, flowers, mushroom, reeds, lily, stump, lamp, mound, campfire, tent, house, lighthouse, signpost, crate, barrel, crystal, caster, mirror, lens, thorns, furniture: F, person, numberStone, appleTree, stepStone, windmill, hay, hive, scarecrow, wheat, post, fence, plants: PLANTS, cart, sheep, hen, shell, sandTower, ferry, harbourGate, rowboat, parasol, towel, tuft, kiosk, buoy, gull, crab, star, GREEN, TEAL, GOLD, PINK };
 }());

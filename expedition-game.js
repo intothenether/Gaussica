@@ -3,7 +3,7 @@
   "use strict";
   const ORDER = ["angen", "stranden", "skogen"];
   const A = window.Art, Regions = window.Regions, $ = (id) => document.getElementById(id), calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  // The page that opened the game (expedition.js) keeps the progress on the student's account: { load(), save(state, quiet), leave(), lesson(id), openLesson(id) }.
+  // The page that opened the game (expedition.js) keeps the progress on the student's account: { load(), save(state, quiet), leave(), lesson(id), openLesson(id), kinds(), pet() }.
   // Without it there is nowhere to save, so the address of the game alone leads to Gaussica.
   const site = window.parent.GaussicaExpedition, host = site && site.host();
   if (!host) { window.location.replace("./index.html#expedition"); return; }
@@ -11,15 +11,18 @@
   // ===== what is remembered =====
   const LOOKS = {
     skin: ["#f7d3ae", "#e8b48a", "#c98a62", "#a8693f", "#6b4231"], hair: ["#2a2030", "#6b3f2c", "#c9604f", "#e8b84f", "#d9d4e8", "#4f8fd0"], style: [0, 1, 2, 3],
-    top: ["#d9534f", "#3d6fae", "#e8a746", "#2f9d88", "#8a74c9", "#fff3da"], legs: ["#4a4668", "#26365f", "#3d6f5a", "#825339"], pet: ["räv", "katt", "hund", "snövarg"]
+    top: ["#d9534f", "#3d6fae", "#e8a746", "#2f9d88", "#8a74c9", "#fff3da"], legs: ["#4a4668", "#26365f", "#3d6f5a", "#825339"]
   };
-  const NAMES = { skin: "Hud", style: "Frisyr", hair: "Hårfärg", top: "Tröja", legs: "Byxor", pet: "Djur" };
-  const PETS = { "räv": { a: "#e8813c", b: "#fff3e0", foot: "#4a2f3c", tail: "yvig" }, "katt": { a: "#6a6f8f", b: "#f4f0f4" }, "hund": { a: "#c99565", b: "#fff3da", foot: "#fff3da" }, "snövarg": { a: "#dfe6f2", b: "#ffffff", tail: "yvig" } };
-  const fresh = () => ({ v: 1, look: { skin: 0, hair: 1, style: 0, top: 1, legs: 0, pet: 0 }, at: [10, 28], done: {}, talked: {}, miss: {}, lamps: [], flies: [], butterflies: [], stars: [], shells: [], sand: [], soil: [], planks: [], pen: null, camp: [], region: "angen", open: ["angen"], started: false });
+  const NAMES = { skin: "Hud", style: "Frisyr", hair: "Hårfärg", top: "Tröja", legs: "Byxor" };
+  // The student's own pet in Gaussica comes along with its kind, its colour and its name. Whoever has none chooses one here.
+  const KINDS = host.kinds(), petNow = host.pet(), own = petNow && KINDS[petNow.kind] ? petNow : null;
+  const fresh = () => ({ v: 1, look: { skin: 0, hair: 1, style: 0, top: 1, legs: 0, pet: "fox", coat: 0 }, at: [10, 28], done: {}, talked: {}, miss: {}, lamps: [], flies: [], butterflies: [], stars: [], shells: [], sand: [], soil: [], planks: [], pen: null, camp: [], region: "angen", open: ["angen"], started: false });
   const S = fresh();
   const old = host.load(); if (old && old.v === 1) Object.assign(S, old);
   // quiet: nothing new has happened, the player has only walked
   function save(quiet) { S.at = [Math.round(me.x), Math.round(me.y)]; host.save(S, quiet === true); }
+  if (!KINDS[S.look.pet]) { S.look.pet = "fox"; S.look.coat = 0; }
+  function petSprites() { const kind = own ? own.kind : S.look.pet, all = KINDS[kind].colors; return A.pet(kind, (own ? all.find((c) => c.id === own.color) : all[S.look.coat]) || all[0]); }
   const sv = (n) => String(Math.round(n * 100) / 100).replace(".", ",").replace("-", "−");
   const isDone = (id) => Boolean(S.done[id]);
 
@@ -29,7 +32,7 @@
   // the region the player is in: its rules R, its world Wd, and what is alive in it
   let R = null, D = null, Wd = null, PEOPLE = [], walkers = [], links = {}, beams = [], bridges = [], glow = {}, land = null, ripples = [], night = 1;
   const me = actor(S.at[0], S.at[1], A.person(lookOf(S.look)));
-  const pal = actor(S.at[0] - 1, S.at[1], A.pet(PETS[LOOKS.pet[S.look.pet]]), { speed: 4 });
+  const pal = actor(S.at[0] - 1, S.at[1], petSprites(), { speed: 4 });
   const person = (id) => PEOPLE.find((p) => p.id === id);
   function wake(id) { D.extra.filter((e) => e[0] === id).forEach((e) => walkers.push(actor(e[1], e[2], A.person(e[3]), { home: [e[1], e[2]], speed: 1.7, wait: 1 }))); }
 
@@ -290,16 +293,24 @@
 
   // ===== the start: make your own explorer =====
   const pv = $("p-view").getContext("2d"); let turn = 0;
-  function preview() { pv.imageSmoothingEnabled = false; pv.clearRect(0, 0, 74, 70); const p = me.spr[turn > 1 ? "back" : "front"][0], q = pal.spr.front[0]; const dr = (s, x, y, f) => { pv.save(); if (f) { pv.scale(-1, 1); pv.drawImage(s.c, -x - s.c.width, y); } else pv.drawImage(s.c, x, y); pv.restore(); }; dr(q, 38, 38, true); dr(p, 12, 4, turn % 2 === 1); }
+  function preview() { pv.imageSmoothingEnabled = false; pv.clearRect(0, 0, 74, 70); const p = me.spr[turn > 1 ? "back" : "front"][0], q = pal.spr.front[0]; const dr = (s, x, y, f) => { pv.save(); if (f) { pv.scale(-1, 1); pv.drawImage(s.c, -x - s.c.width, y); } else pv.drawImage(s.c, x, y); pv.restore(); }; dr(q, 50 - q.ax, 62 - q.ay, true); dr(p, 4, 4, turn % 2 === 1); }
   function options() {
-    const box = $("p-opts"); Object.keys(NAMES).forEach((k) => {
-      const row = document.createElement("div"), l = document.createElement("span"), v = document.createElement("b"); l.textContent = NAMES[k]; row.className = "opt";
-      const show = () => { const x = LOOKS[k][S.look[k]]; v.textContent = k === "pet" ? x : k === "style" ? ["kort", "långt", "knut", "lockigt"][x] : ""; v.style.background = String(x).charAt(0) === "#" ? x : ""; v.className = String(x).charAt(0) === "#" ? "dot" : ""; };
-      const mk = (d, t) => { const b = document.createElement("button"); b.type = "button"; b.textContent = d < 0 ? "‹" : "›"; b.setAttribute("aria-label", NAMES[k] + ", " + t); b.addEventListener("click", () => { const n = LOOKS[k].length; S.look[k] = (S.look[k] + d + n) % n; dress(); show(); }); return b; };
-      show(); row.append(l, mk(-1, "föregående"), v, mk(1, "nästa")); box.append(row);
-    });
+    const box = $("p-opts");
+    // a row with a name, what is chosen and a button on each side; choose(-1 or 1) changes it and draw(b) shows it
+    const row = (name, draw, choose) => {
+      const r = el("div", undefined, "opt"), v = el("b"), mk = (d, t) => { const b = el("button", d < 0 ? "‹" : "›"); b.setAttribute("aria-label", name + ", " + t); b.addEventListener("click", () => { choose(d); dress(); rows.forEach((f) => f()); }); return b; };
+      rows.push(() => draw(v)); draw(v); r.append(el("span", name), mk(-1, "föregående"), v, mk(1, "nästa")); box.append(r);
+    };
+    const rows = [], turnTo = (list, i, d) => (i + d + list.length) % list.length, dot = (v, c) => { v.style.background = c; v.className = "dot"; };
+    Object.keys(NAMES).forEach((k) => row(NAMES[k], (v) => { const x = LOOKS[k][S.look[k]]; if (k === "style") v.textContent = ["kort", "långt", "knut", "lockigt"][x]; else dot(v, x); }, (d) => { S.look[k] = turnTo(LOOKS[k], S.look[k], d); }));
+    if (own) {
+      const r = el("div", undefined, "opt own"), v = el("b", own.name); v.append(el("small", KINDS[own.kind].name.toLowerCase())); r.append(el("span", "Djur"), v); box.append(r);
+      $("s-pet").textContent = "Ta med " + own.name; return;
+    }
+    row("Djur", (v) => { v.textContent = KINDS[S.look.pet].name.toLowerCase().replace("kakadua", "\u00adkakadua"); }, (d) => { S.look.pet = A.PETS[turnTo(A.PETS, A.PETS.indexOf(S.look.pet), d)]; S.look.coat = 0; });
+    row("Djurets färg", (v) => { const c = KINDS[S.look.pet].colors[S.look.coat]; dot(v, c.body); v.title = c.name; }, (d) => { S.look.coat = turnTo(KINDS[S.look.pet].colors, S.look.coat, d); });
   }
-  function dress() { me.spr = A.person(lookOf(S.look)); pal.spr = A.pet(PETS[LOOKS.pet[S.look.pet]]); preview(); }
+  function dress() { me.spr = A.person(lookOf(S.look)); pal.spr = petSprites(); preview(); }
   $("p-turn").addEventListener("click", () => { turn = (turn + 1) % 4; preview(); });
   function begin() { const from = document.querySelector("[name=from]:checked"); if (!S.started && from && from.value !== S.region) { S.open = ORDER.slice(0, ORDER.indexOf(from.value) + 1); enter(from.value, Regions[from.value].start); } S.started = true; $("start").hidden = true; document.body.classList.add("on"); quest(); actions(true); save(); }
   $("go").addEventListener("click", begin);

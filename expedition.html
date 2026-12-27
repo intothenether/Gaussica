@@ -126,7 +126,10 @@ button:focus-visible, input:focus-visible { outline: 3px solid #fff; outline-off
 #p-view { width: 148px; height: 140px; margin-top: 34px; }
 .opt { display: grid; grid-template-columns: 1fr 44px 66px 44px; align-items: center; gap: 4px; text-align: left; font-size: 15px; margin-bottom: 3px; }
 .opt button { padding: 0; min-height: 36px; font-size: 20px; }
-.opt b { text-align: center; font-size: 14px; }
+.opt b { text-align: center; font-size: 14px; line-height: 1.1; }
+.opt.own { grid-template-columns: 1fr 162px; min-height: 36px; }
+.opt.own b { overflow-wrap: anywhere; }
+.opt.own small { display: block; font-weight: 600; }
 .opt .dot { width: 34px; height: 24px; border: 3px solid var(--ink); border-radius: 7px; margin: auto; }
 .card > .big { width: 100%; }
 #again { margin-top: 8px; }
@@ -134,7 +137,7 @@ button:focus-visible, input:focus-visible { outline: 3px solid #fff; outline-off
 @media (max-width: 700px) {
   #quest { padding: 7px 11px; font-size: 14px; line-height: 1.3; width: min(290px, calc(100vw - 24px)); } #quest h2 { font-size: 25px; }
   #toast { top: 116px; font-size: 15px; padding: 7px 12px; width: calc(100vw - 24px); } .panel { right: 10px; bottom: 80px; } #bar button { padding: 4px 10px; font-size: 15px; }
-  .card { padding: 14px 14px; } .maker { grid-template-columns: minmax(0, 110px) minmax(0, 1fr); gap: 8px; margin: 10px 0; } #p-view { width: 111px; height: 105px; } .opt { grid-template-columns: 1fr 40px 58px 40px; font-size: 14px; } .opt button { min-height: 40px; }
+  .card { padding: 14px 14px; } .maker { grid-template-columns: minmax(0, 110px) minmax(0, 1fr); gap: 8px; margin: 10px 0; } #p-view { width: 111px; height: 105px; } .opt { grid-template-columns: 1fr 40px 58px 40px; font-size: 14px; } .opt.own { grid-template-columns: 1fr 146px; } .opt button { min-height: 40px; }
 }
 @media (max-height: 520px) { #start, #end { place-items: start center; } #quest p:not(.count) { display: none; } }
 @media (prefers-reduced-motion: reduce) { button:active { transform: none; } }
@@ -201,7 +204,7 @@ button:focus-visible, input:focus-visible { outline: 3px solid #fff; outline-off
 <section id="start" aria-labelledby="s-title">
   <div class="card">
     <h1 id="s-title">Expedition</h1>
-    <p>Stormen har lagt dimma över ängen, dränkt stranden i regn och släckt ljuset i skogen. Ta med ditt djur och hjälp dem du möter.</p>
+    <p>Stormen har lagt dimma över ängen, dränkt stranden i regn och släckt ljuset i skogen. <span id="s-pet">Ta med ditt djur</span> och hjälp dem du möter.</p>
     <div class="maker"><button type="button" id="p-turn" aria-label="Vänd på din utforskare"><canvas id="p-view" width="74" height="70"></canvas></button><div id="p-opts"></div></div>
     <fieldset id="from"><legend>Var vill du börja?</legend><label><input type="radio" name="from" value="angen" checked><span>Ängen<small>åk 4–5</small></span></label><label><input type="radio" name="from" value="stranden"><span>Stranden<small>åk 6</small></span></label><label><input type="radio" name="from" value="skogen"><span>Skogen<small>åk 7–9</small></span></label></fieldset>
     <button type="button" id="go" class="big">Ge dig ut</button>
@@ -220,6 +223,7 @@ button:focus-visible, input:focus-visible { outline: 3px solid #fff; outline-off
 <div id="trip" hidden role="status"><p id="trip-to"></p></div>
 
 <script src="./expedition-art.js"></script>
+<script src="./expedition-pets.js"></script>
 <script src="./expedition-world.js"></script>
 <script src="./expedition-angen.js"></script>
 <script src="./expedition-stranden.js"></script>

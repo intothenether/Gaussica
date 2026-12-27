@@ -1,6 +1,6 @@
 "use strict";
 // Expedition: the regions of the game and what the site knows about them agree, every place leads to a lesson that exists, the game's page loads only
-// files from the site, the progress is read and saved as it should be, and only the game's page may be shown in a frame.
+// files from the site, every kind of pet has a drawing, the progress is read and saved as it should be, and only the game's page may be shown in a frame.
 const fs = require("fs");
 const ROOT = require("path").join(__dirname, "..") + "/";
 const read = (f) => fs.readFileSync(ROOT + f, "utf8");
@@ -34,6 +34,11 @@ X.REGIONS.forEach((r) => {
   D.map.places.forEach((p) => ok(lessons.has(p.lesson), p.name + " leads to a lesson that exists (" + p.lesson + ")"));
 });
 
+// ----- the pets -----
+const KINDS = require(ROOT + "pet-art.js").KINDS;
+require(ROOT + "expedition-pets.js");
+ok(JSON.stringify(window.Art.PETS.slice().sort()) === JSON.stringify(Object.keys(KINDS).sort()), "every kind of pet in Gaussica has a drawing in the game");
+
 // ----- the page of the game -----
 const page = read("expedition.html");
 const sources = Array.from(page.matchAll(/(?:src|href)="([^"]+)"/g)).map((m) => m[1]);
@@ -53,10 +58,11 @@ ok(X.summary({ v: 1, state: { started: true, region: "skogen", done: every } }).
 // ----- open, save and close -----
 let record = X.recordOf(null), sent = 0, left = 0;
 const c = node("div");
-const deps = { container: c, getRecord: () => record, store: (r) => { record = r; }, send: () => { sent++; }, lessonTitle: (id) => (id === "skala" ? "Skala" : ""), openLesson() {}, onExit: () => { left++; } };
+const deps = { container: c, getRecord: () => record, store: (r) => { record = r; }, send: () => { sent++; }, lessonTitle: (id) => (id === "skala" ? "Skala" : ""), openLesson() {}, pet: () => ({ kind: "cow", color: "gradde", name: "Mumma" }), onExit: () => { left++; } };
 ok(!X.host(), "no game is open to begin with");
 X.open(deps);
 ok(c.children.length === 1 && c.children[0].src === "./expedition.html" && !c.hidden && classes.has("player-open"), "the game is opened in a frame");
+ok(X.host().pet().name === "Mumma" && X.host().kinds() === KINDS, "the game gets the student's own pet and the kinds");
 const host = X.host(), state = { started: true, at: [1, 2] };
 host.save(state);
 ok(sent === 1 && record.v === 1 && record.updatedAt > 0 && record.state.at[0] === 1, "what is won is saved and sent at once");

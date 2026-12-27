@@ -1192,6 +1192,7 @@
       send: function () { scheduleSave(300); },
       lessonTitle: function (id) { const l = course.lessons.find(function (x) { return x.id === id; }); return l ? l.title : ""; },
       openLesson: function (id) { window.location.hash = "#play/" + id; },
+      pet: function () { return window.GaussicaPet.current(); },
       onExit: function () { window.location.hash = "#larstig"; renderCoach(); }
     });
   }
