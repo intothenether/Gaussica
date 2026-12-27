@@ -898,6 +898,11 @@
       }
     }
     renderJourneyAndNotebook();
+    const expeditionCard = document.getElementById("expedition-card");
+    if (expeditionCard) {
+      if (course && isStudent()) window.GaussicaExpedition.renderCard(expeditionCard, window.GaussicaExpedition.recordOf(currentUser), { open: function () { window.location.hash = "#expedition"; } });
+      else expeditionCard.hidden = true;
+    }
     const provCard = document.getElementById("provtr-card");
     if (provCard) {
       if (course && isStudent() && window.GaussicaProvTraining) window.GaussicaProvTraining.renderCard(provCard, currentUser && { lessonProgress: lessonProgress }, course.lessons, { open: function (setId, round) { window.location.hash = "#provtraning/" + setId + "/" + round; } });
@@ -990,7 +995,7 @@
   // The start page is kept calm: "Idag" has the rest of the path (the step of the day is in the hero above it), and the rest (the notebook, the road, the training and
   // the workshop) is gathered under "Mer att utforska", which is closed unless the student has opened it before.
   const MORE_KEY = "gaussica.more-open";
-  const MORE_NAMES = { "knep-card": "Mina knepiga", "journey-card": "Resan", "train-card": "Snabbträning", "provtr-card": "Provträning", "workshop-card": "Verkstad" };
+  const MORE_NAMES = { "expedition-card": "Expedition", "knep-card": "Mina knepiga", "journey-card": "Resan", "train-card": "Snabbträning", "provtr-card": "Provträning", "workshop-card": "Verkstad" };
 
   function updateStartPage() {
     const today = document.getElementById("today");
@@ -1170,6 +1175,23 @@
         scheduleSave(300);
       },
       petSay: function (kind) { return window.GaussicaPet.say(kind); },
+      onExit: function () { window.location.hash = "#larstig"; renderCoach(); }
+    });
+  }
+
+  // Expedition (expedition.js): the game, route #expedition
+  function openExpedition() {
+    if (!isStudent()) { window.location.hash = "#larstig"; return; }
+    window.GaussicaExpedition.open({
+      container: document.querySelector("#lesson-player"),
+      getRecord: function () { return window.GaussicaExpedition.recordOf(currentUser); },
+      store: function (record) {
+        lessonProgress[window.GaussicaExpedition.KEY] = record;
+        dirtyLessons.add(window.GaussicaExpedition.KEY);
+      },
+      send: function () { scheduleSave(300); },
+      lessonTitle: function (id) { const l = course.lessons.find(function (x) { return x.id === id; }); return l ? l.title : ""; },
+      openLesson: function (id) { window.location.hash = "#play/" + id; },
       onExit: function () { window.location.hash = "#larstig"; renderCoach(); }
     });
   }
@@ -1778,6 +1800,7 @@
     const practiceId = hash.indexOf("#practice/") === 0 ? decodeURIComponent(hash.slice(10)) : "";
     if (hash !== "#nivatest" && hash.indexOf("#prov/") !== 0 && hash.indexOf("#provtraning/") !== 0) window.GaussicaTest.closeActive();
     if (hash !== "#traning") window.GaussicaFluency.closeActive();
+    if (hash !== "#expedition") window.GaussicaExpedition.closeActive();
     if (hash !== "#knepiga") window.GaussicaNotebook.closeActive();
     if (hash === "#knepiga" || hash === "#knepiga-trana") {
       if (adminPage) adminPage.hidden = true;
@@ -1790,6 +1813,13 @@
       if (studentView) studentView.hidden = false;
       window.GaussicaPlayer.close(true);
       openFluency();
+      return;
+    }
+    if (hash === "#expedition") {
+      if (adminPage) adminPage.hidden = true;
+      if (studentView) studentView.hidden = false;
+      window.GaussicaPlayer.close(true);
+      openExpedition();
       return;
     }
     const trainMatch = /^#provtraning\/([a-z0-9]+)\/(\d+)$/.exec(hash);

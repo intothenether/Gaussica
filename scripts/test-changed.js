@@ -34,6 +34,7 @@ const RULES = [
   [/^step-boxes\.js$/, ["stepboxes", "a11y"]],
   [/^(demo|provtraining)\.js$/, ["demo", "provtraining", "smoke"]],
   [/^tests\/browser\/(helpers|global-setup)\.js$|^playwright\.config\.js$/, ["smoke", "keyboard", "tip", "intro"]],
+  [/^expedition(-[a-z]+)?\.(js|html)$/, ["expedition", "smoke"]],
   [/^(graph-view|path-view|journey|planner|coach)\.js$/, ["popup", "smoke"]]
 ];
 

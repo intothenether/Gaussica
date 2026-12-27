@@ -34,7 +34,7 @@ self.addEventListener("fetch", function (event) {
 async function networkFirst(event, req) {
   const cache = await caches.open(FILES);
   let cached = await cache.match(req);
-  if (!cached && req.mode === "navigate") cached = (await cache.match("./index.html")) || (await cache.match("./"));
+  if (!cached && req.mode === "navigate" && req.destination !== "iframe") cached = (await cache.match("./index.html")) || (await cache.match("./"));
   const fresh = fetch(req).then(function (res) {
     if (res.ok) cache.put(req, res.clone());
     return res;

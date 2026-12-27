@@ -160,6 +160,7 @@ async function api() {
   run("lesson search", "tests/lesson-search.js");
   run("pet teacher", "tests/pet-teacher.js");
   run("fluency", "tests/fluency.js");
+  run("expedition", "tests/expedition.js");
   run("spaced repetition", "tests/spaced.js");
   run("path level", "tests/path-level.js");
   run("drawing pad slash", "tests/canvas-slash.js");

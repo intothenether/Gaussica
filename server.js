@@ -38,21 +38,23 @@ const MIME = {
   ".md": "text/markdown; charset=utf-8", ".woff2": "font/woff2"
 };
 
-// Everything index.html loads, plus the lessons folder and README. Server code and data are never served.
+// Everything index.html and the game's page (expedition.html, shown in a frame by expedition.js) load, plus the lessons folder and README. Server code and data are never served.
+const PAGES = ["index.html", "expedition.html"];
 function publicFiles() {
   // sw.js and the icons are named in a script and in the manifest, not in the page itself
-  const files = new Set(["/index.html", "/README.md", "/sw.js", "/icon-192.png", "/icon-512.png", "/villkor.html", "/integritet.html", "/angerratt.html", "/foraldrar.html", "/kursplan.html"]);
-  const html = fs.readFileSync(path.join(ROOT, "index.html"), "utf8");
+  const files = new Set(["/index.html", "/README.md", "/sw.js", "/icon-192.png", "/icon-512.png", "/villkor.html", "/integritet.html", "/angerratt.html", "/foraldrar.html", "/kursplan.html", "/expedition.html"]);
+  const html = PAGES.map(function (f) { return fs.readFileSync(path.join(ROOT, f), "utf8"); }).join("\n");
   const re = /(?:src|href)="\.\/([^"#?]+)"/g;
   let m;
   while ((m = re.exec(html))) files.add("/" + m[1]);
   return files;
 }
-// Re-read whenever index.html changes, so adding a <script> to the page needs no server restart.
+// Re-read whenever one of them changes, so adding a <script> to the page needs no server restart.
 let PUBLIC = publicFiles();
-let publicStamp = fs.statSync(path.join(ROOT, "index.html")).mtimeMs;
+function pagesStamp() { return PAGES.map(function (f) { return fs.statSync(path.join(ROOT, f)).mtimeMs; }).join(); }
+let publicStamp = pagesStamp();
 function currentPublic() {
-  const stamp = fs.statSync(path.join(ROOT, "index.html")).mtimeMs;
+  const stamp = pagesStamp();
   if (stamp !== publicStamp) { PUBLIC = publicFiles(); publicStamp = stamp; }
   return PUBLIC;
 }
@@ -90,12 +92,13 @@ function apiOrigin() {
 }
 
 const server = http.createServer(function (req, res) {
+  const inFrame = req.url.split("?")[0] === "/expedition.html";   // the only page that is shown in a frame, and only by the site itself
   res.setHeader("X-Content-Type-Options", "nosniff");
-  res.setHeader("X-Frame-Options", "DENY");
+  res.setHeader("X-Frame-Options", inFrame ? "SAMEORIGIN" : "DENY");
   res.setHeader("Referrer-Policy", "same-origin");
   res.setHeader("Content-Security-Policy",
     "default-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; " +
-    "img-src 'self' data: blob:; connect-src 'self' " + apiOrigin() + "; frame-ancestors 'none'; base-uri 'self'; form-action 'self'");
+    "img-src 'self' data: blob:; connect-src 'self' " + apiOrigin() + "; frame-ancestors " + (inFrame ? "'self'" : "'none'") + "; base-uri 'self'; form-action 'self'");
 
   let url;
   try {

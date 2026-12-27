@@ -496,6 +496,16 @@ Alla har samma form som de övriga: problemet först, förklaring, regel, exempe
 - **Eleven ser framsteg, inte poäng:** efter rundan "snabbare än förra gången" (medianen av de rätta svaren), vilka som kommer tillbaka, och "Min karta" med alla fakta i färger från inte tränad till snabb.
 - **Lagring.** I elevens framsteg under nyckeln `fluency` (statistik per faktum och de 40 senaste rundorna), så inget i databasen ändras. Läraren ser en rad i elevens vy. Logiken testas i `tests/fluency.js`.
 
+## Expedition
+
+"Expedition" på startsidan (`expedition.js`, rutten `#expedition`) är ett spel: en värld i pixelgrafik där eleven går omkring med en egen figur och ett djur och hjälper dem den möter. Matten finns i rutorna man går på, inte i frågerutor. Tre områden med fem platser var: Ängen (åk 4 till 5), Stranden (åk 6) och Skogen (åk 7 till 9). Eleven väljer själv var den börjar.
+
+- **En egen sida i en ram.** Spelet är `expedition.html`, som `expedition.js` visar i en ram över hela fönstret. Därför krockar inget namn eller någon stil med resten av webbplatsen, och inget av spelet laddas förrän eleven öppnar det. Servern låter bara den sidan visas i en ram, och bara av webbplatsen själv.
+- **Filerna.** `expedition-art.js` ritar all grafik i kod, `expedition-world.js` bygger kartan, `expedition-angen.js`, `expedition-stranden.js` och `expedition-skogen.js` har var sitt område (karta, personer och regler) och `expedition-game.js` är motorn. Ett nytt område är en ny fil, en rad i `ORDER` i motorn och en rad i `REGIONS` i `expedition.js`.
+- **Lagring.** I elevens framsteg under nyckeln `expedition`, så inget i databasen ändras. Det eleven klarar skickas direkt, var figuren står högst var trettionde sekund.
+- **Lektioner.** Varje plats har en lektion om samma matte (`lesson` i områdets fil). Den finns under Karta i spelet, och som en knapp vid platsen när det har blivit fel två gånger.
+- **Tester.** `tests/expedition.js` och `tests/browser/expedition.spec.js`.
+
 ## Repetition som sitter kvar
 
 En klar lektion (med övningsmallar) får en plats i ett schema som kommer tillbaka efter 3 dagar, sedan 1, 3, 8 och 20 veckor om det går bra (`coach.js`, nyckeln `review` i elevens framsteg). Är det dags dyker lektionen upp som ett lugnt förslag i "Din väg" ("Dags att fräscha upp: …, det finns ingen brådska") och ingår i "Repetera", efter de lektioner där eleven nyligen svarat fel. Efter en runda flyttas lektionerna: rätt direkt på tre av fyra eller fler ger ett steg uppåt, ungefär hälften rätt ger samma steg men tidigare, och mest fel börjar om om två dagar. Det finns inga serier och inga krav, en lektion som väntar blir bara kvar. Elever med lång historik får sina lektioner utspridda, högst två om dagen från första dagen, så att inte allt kommer på en gång. Läraren ser antalet i schemat och hur många som är aktuella. Se `tests/spaced.js`.
